@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カンフー柴とおにぎり2 〜ループ回数と条件分岐の道場破り〜</title>
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <header class="kf-hud">
+        <div class="kf-stat"><span>ENEMIES</span><strong id="hud-enemy">12</strong></div>
+        <div class="kf-stat"><span>LOOPS</span><strong id="hud-loops">0</strong></div>
+        <div class="kf-stat"><span>GATE</span><strong id="hud-gate">LOCK</strong></div>
+        <div class="kf-tools">
+            <button type="button" class="kf-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="kf-btn" onclick="toggleAudio()">🔇 OFF</button>
+        </div>
+    </header>
+
+    <main class="app-main">
+        <section id="screen-title" class="screen active">
+            <div class="kf-box">
+                <div class="kf-sub">情報I・第4章 // WHILE LOOP, FOR SUM &amp; IF-ELSEIF DOJO</div>
+                <h1>カンフー柴とおにぎり2 〜ループ回数と条件分岐の道場破り〜</h1>
+                <div class="hero-banner-wrap"><img src="./hero_banner.jpg" alt="カンフー柴とおにぎり2 看板イラスト" class="hero-banner-img"></div>
+                <p class="kf-lead">1画面の道場に残る木人12体を <code>while 敵 &gt; 0</code> の反復でゼロにせよ！残敵0で出口の扉が開放！for累積合計やif-elseif境界バグ修正も道場破りしよう！</p>
+                <div class="kf-mutter"><strong>カンフー柴師範：</strong>「ワン…構えながら腰いわしたワン…でも <code>&lt;</code> と <code>&lt;=</code> の違いだけは絶対覚えて帰るワン…」</div>
+                <div class="kf-actions">
+                    <button type="button" id="btn-start" class="kf-btn primary kf-pulse" onclick="startApp()">▶ 道場へ入場する！</button>
+                    <button type="button" class="kf-btn" onclick="toraModal.open()">📘 虎の巻（図解）</button>
+                    <button type="button" class="kf-btn" onclick="startAtStage(4)">📝 共通テスト演習(6問)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-play" class="screen">
+            <nav class="st-tabs" aria-label="道場ステージ">
+                <button type="button" class="st-tab active" data-st="1" onclick="switchStage(1)">1. while道場組手</button>
+                <button type="button" class="st-tab" data-st="2" onclick="switchStage(2)">2. for累積＆分岐順</button>
+                <button type="button" class="st-tab" data-st="3" onclick="switchStage(3)">3. 境界バグ修正</button>
+                <button type="button" class="st-tab" data-st="4" onclick="switchStage(4)">4. 共テ演習(6問)</button>
+            </nav>
+
+            <!-- S1: while ループ道場 Canvas -->
+            <div id="stage-1" class="stage-pane active">
+                <div class="kf-box">
+                    <div class="stage-head">
+                        <h2>🥋 S1：1画面道場（while 敵 &gt; 0 の間くり返す）</h2>
+                        <span class="st-badge" id="badge-s1">残敵 12</span>
+                    </div>
+                    <canvas id="dojo-cv" width="560" height="175"></canvas>
+                    <div class="dncl-strip" id="s1-dncl">while 敵 &gt; 0:<br>&nbsp;&nbsp;攻撃() ／ 敵 ← <strong id="s1-enemy-num">12</strong> ／ ループ回数 ← <strong id="s1-loop-num">0</strong></div>
+                    <div class="kf-actions" style="justify-content:center;">
+                        <button type="button" class="kf-btn punch-btn" onclick="doAttack(1)">👊 パンチ（敵 -1）</button>
+                        <button type="button" class="kf-btn kick-btn" onclick="doAttack(4)">🦵 旋風脚（敵 -4）</button>
+                        <button type="button" class="kf-btn" onclick="resetDojo()">↻ やり直す</button>
+                    </div>
+                    <div class="kf-mutter mini" id="s1-msg"><code>敵 &gt; 0</code> のあいだループ継続！0になったら条件が偽になって出口扉が開くワン！</div>
+                    <div class="stage-footer">
+                        <button type="button" class="kf-btn primary" onclick="switchStage(2)">次へ：S2 for累積＆分岐順 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S2: for累積合計 & if-elseif判定順 -->
+            <div id="stage-2" class="stage-pane">
+                <div class="kf-box">
+                    <div class="stage-head">
+                        <h2>🧮 S2：for累積合計 ＆ if-elseif 判定の順番</h2>
+                        <span class="st-badge" id="badge-s2">未完了</span>
+                    </div>
+                    <p class="kf-lead">共通テストDNCLでは「ループの更新式」と「上から順に判定される <code>if / elseif</code>」が超頻出！トレースして答えよう。</p>
+                    <div class="code-box">
+                        <code>合計 ← 0</code><br>
+                        <code>for i ← 1 to 5:</code><br>
+                        <code>&nbsp;&nbsp;if i % 2 == 0: 合計 ← 合計 + i</code>
+                    </div>
+                    <div id="s2-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="kf-btn" onclick="switchStage(1)">◀ S1</button>
+                        <button type="button" class="kf-btn primary" onclick="switchStage(3)">次へ：S3 境界バグ修正 ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S3: 境界バグ修正 -->
+            <div id="stage-3" class="stage-pane">
+                <div class="kf-box">
+                    <div class="stage-head">
+                        <h2>🐛 S3：境界条件バグ（&lt; と &lt;=）の修正</h2>
+                        <span class="st-badge" id="badge-s3">未クリア</span>
+                    </div>
+                    <div class="code-box">
+                        <code>仕様：「80点以上なら合格、それ未満は補習」</code><br>
+                        <code>バグ文：if 点数 &gt; 80: 合格 else: 補習</code>
+                    </div>
+                    <div id="s3-checks" class="check-grid"></div>
+                    <div class="stage-footer">
+                        <button type="button" class="kf-btn" onclick="switchStage(2)">◀ S2</button>
+                        <button type="button" class="kf-btn primary" onclick="switchStage(4)">次へ：S4 共テ演習(6問) ▶</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- S4: 共通テスト演習(6問) -->
+            <div id="stage-4" class="stage-pane">
+                <div class="kf-box">
+                    <div class="stage-head">
+                        <h2>📝 S4：共通テスト実戦演習（全6問・図解＆絞込ガイド）</h2>
+                        <span class="st-badge" id="badge-s4">0 / 6 問</span>
+                    </div>
+                    <p class="kf-lead">全6問すべて中立SVGトレース図解付き・<code>💡 絞込ガイド</code>対応！変数の変化を1行ずつ追って確実に解こう。</p>
+                    <div id="quiz-list"></div>
+                    <div class="kf-actions" style="margin-top:12px;">
+                        <button type="button" id="btn-finish-game" class="kf-btn primary" onclick="showClear()">🏆 免許皆伝＆あいことば</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="screen-clear" class="screen">
+            <div class="kf-box">
+                <h2>🏆 DOJO CLEAR!! 反復＆分岐の免許皆伝！</h2>
+                <div class="hero-banner-wrap clear-banner"><img src="./hero_banner.jpg" alt="カンフー柴とおにぎり2 クリア記念バナー" class="hero-banner-img"></div>
+                <div class="clear-stats">
+                    <div class="c-stat"><span>撃破数</span><strong id="clear-defeat">0/12</strong></div>
+                    <div class="c-stat"><span>反復回数</span><strong id="clear-loops">0</strong></div>
+                    <div class="c-stat"><span>共テ演習</span><strong id="clear-quiz">0/6</strong></div>
+                </div>
+                <div class="kf-mutter"><strong>おにぎり弟子：</strong>「終了条件を満たしたから道場破り完了っす…具の梅干し食べて休憩するっす…」</div>
+                <div id="passcode-slot"></div>
+                <div class="kf-actions" style="margin-top:12px;">
+                    <button type="button" class="kf-btn primary" onclick="switchStage(4); showScreen('screen-play');">📝 演習を見直す</button>
+                    <button type="button" class="kf-btn" onclick="restartApp()">🔁 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>window.LEGO_ENHANCE_CFG = {"bgmTheme":"hero","guides":{"stage-1":{"text":"パンチ(-1)や旋風脚(-4)で木人12体を0にすると、whileループが終了して出口扉が開くよ！","target":".punch-btn"},"stage-2":{"text":"forループの変数iが1から5まで変わるとき、偶数のときだけ足される値を追おう！","target":"#s2-checks"},"stage-3":{"text":"「80点以上」に80点ちょうどを含める記号を選ぼう！","target":"#s3-checks"},"stage-4":{"text":"DNCLのトレース図付き6問に挑戦！終了条件と分岐の順番を見落とさないでね！","target":"#quiz-list"}}};</script>
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./lego-ninjutsu.js"></script>
+    <script src="./main.js"></script>
+    <script src="./lego-review.js"></script>
+</body>
+</html>
