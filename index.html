@@ -52,6 +52,7 @@
                     </div>
                     <canvas id="dojo-cv" width="560" height="175"></canvas>
                     <div class="dncl-strip" id="s1-dncl">while 敵 &gt; 0:<br>&nbsp;&nbsp;攻撃() ／ 敵 ← <strong id="s1-enemy-num">12</strong> ／ ループ回数 ← <strong id="s1-loop-num">0</strong></div>
+                    <div class="trace-wrap" id="s1-trace-box"></div>
                     <div class="kf-actions" style="justify-content:center;">
                         <button type="button" class="kf-btn punch-btn" onclick="doAttack(1)">👊 パンチ（敵 -1）</button>
                         <button type="button" class="kf-btn kick-btn" onclick="doAttack(4)">🦵 旋風脚（敵 -4）</button>
@@ -77,6 +78,10 @@
                         <code>for i ← 1 to 5:</code><br>
                         <code>&nbsp;&nbsp;if i % 2 == 0: 合計 ← 合計 + i</code>
                     </div>
+                    <div class="lab-grid-2">
+                        <div class="mini-lab-card" id="s2-for-lab"></div>
+                        <div class="mini-lab-card" id="s2-if-lab"></div>
+                    </div>
                     <div id="s2-checks" class="check-grid"></div>
                     <div class="stage-footer">
                         <button type="button" class="kf-btn" onclick="switchStage(1)">◀ S1</button>
@@ -95,6 +100,10 @@
                     <div class="code-box">
                         <code>仕様：「80点以上なら合格、それ未満は補習」</code><br>
                         <code>バグ文：if 点数 &gt; 80: 合格 else: 補習</code>
+                    </div>
+                    <div class="lab-grid-2">
+                        <div class="mini-lab-card" id="s3-boundary-lab"></div>
+                        <div class="mini-lab-card" id="s3-inf-demo"></div>
                     </div>
                     <div id="s3-checks" class="check-grid"></div>
                     <div class="stage-footer">

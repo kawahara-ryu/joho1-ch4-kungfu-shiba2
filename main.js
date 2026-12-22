@@ -3,8 +3,12 @@
  */
 const sound = new LegoSoundEngine();
 let enemy = 12, loops = 0, lastHit = 0;
+let traceRows = [];
 const s2Ok = { 1: false, 2: false };
 const s3Ok = { 1: false, 2: false };
+let forStep = 0;
+let ifScore = 85, ifFixed = false;
+let boundOp = '>';
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id)?.classList.add('active'); }
@@ -71,13 +75,25 @@ function drawDojo() {
     }
 }
 
+function renderTraceTable() {
+    const box = document.getElementById('s1-trace-box'); if (!box) return;
+    if (!traceRows.length) {
+        box.innerHTML = '<div class="lab-note" style="text-align:center;">技を撃つと、ここに <strong>反復トレース表</strong> が1行ずつ積み上がるワン！</div>';
+        return;
+    }
+    const body = traceRows.map(r => `<tr class="${r.exit ? 'is-exit' : ''}"><td>${r.n}</td><td>${r.move}</td><td>${r.rem}</td><td>${r.cond}</td></tr>`).join('');
+    box.innerHTML = `<table class="mini-tbl"><thead><tr><th>反復</th><th>技</th><th>更新後の残敵</th><th>敵 &gt; 0 判定</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
 function doAttack(dmg) {
     if (enemy <= 0) return;
     lastHit = dmg;
     enemy = Math.max(0, enemy - dmg);
     loops++;
+    const exit = enemy === 0;
+    traceRows.push({ n: loops, move: dmg === 4 ? '旋風脚(-4)' : 'パンチ(-1)', rem: enemy, cond: exit ? '偽 → 脱出！' : '真 → 継続', exit });
     sound.playClick();
-    if (enemy === 0) {
+    if (exit) {
         sound.playSuccess();
         clearedStages[1] = true;
         const b = document.getElementById('badge-s1');
@@ -88,51 +104,146 @@ function doAttack(dmg) {
         if (b) b.textContent = `残敵 ${enemy}`;
         document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `👊 攻撃 -${dmg}！残敵 ${enemy} はまだ 0 より大きいのでループ継続ワン！`);
     }
-    drawDojo(); updateHud();
+    renderTraceTable(); drawDojo(); updateHud();
 }
 
 function resetDojo() {
-    enemy = 12; loops = 0; lastHit = 0;
+    enemy = 12; loops = 0; lastHit = 0; traceRows = [];
     const b = document.getElementById('badge-s1');
     if (b) { b.textContent = '残敵 12'; b.classList.remove('ok'); }
     document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = 'リセットしたワン！パンチ(-1)や旋風脚(-4)で敵を0にしよう！');
-    sound.playClick(); drawDojo(); updateHud();
+    sound.playClick(); renderTraceTable(); drawDojo(); updateHud();
+}
+
+function stepForLab() { if (forStep < 5) forStep++; sound.playClick(); renderForLab(); }
+function resetForLab() { forStep = 0; sound.playClick(); renderForLab(); }
+function renderForLab() {
+    const el = document.getElementById('s2-for-lab'); if (!el) return;
+    let sum = 0, rows = '';
+    for (let i = 1; i <= forStep; i++) {
+        const even = i % 2 === 0;
+        if (even) sum += i;
+        rows += `<tr class="${i === forStep ? 'is-cur' : ''}"><td>${i}</td><td>${even ? '真(+)' : '偽'}</td><td><strong>${sum}</strong></td></tr>`;
+    }
+    el.innerHTML = `<div class="lab-mini-title">🔁 for文 1ステップ実行機</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-act-btn" onclick="stepForLab()">▶ 1歩進める (${forStep}/5)</button>
+            <button type="button" class="lab-act-btn ghost" onclick="resetForLab()">リセット</button>
+        </div>
+        <table class="mini-tbl"><thead><tr><th>i</th><th>i%2==0</th><th>合計</th></tr></thead><tbody>${rows || '<tr><td colspan="3">初期状態：合計 = 0</td></tr>'}</tbody></table>`;
+}
+
+function setIfScore(v) { ifScore = Number(v); renderIfLab(); }
+function toggleIfFixed() { ifFixed = !ifFixed; sound.playClick(); renderIfLab(); }
+function renderIfLab() {
+    const el = document.getElementById('s2-if-lab'); if (!el) return;
+    let out = 'D';
+    if (!ifFixed) {
+        if (ifScore >= 60) out = 'C';
+        else if (ifScore >= 80) out = 'B';
+    } else {
+        if (ifScore >= 80) out = 'B';
+        else if (ifScore >= 60) out = 'C';
+    }
+    const isBug = (!ifFixed && ifScore >= 80);
+    el.innerHTML = `<div class="lab-mini-title">🔀 if-elseif 順番バグ実験室</div>
+        <div class="lab-note">点数 score = <strong>${ifScore}</strong></div>
+        <input type="range" min="40" max="100" step="5" value="${ifScore}" oninput="setIfScore(this.value)" style="width:92%;">
+        <div class="lab-note" style="font-family:Consolas;">${ifFixed ? '修正版：>=80 → >=60' : 'バグ版：>=60 → >=80'}</div>
+        <div class="lab-note">表示結果：<strong style="font-size:1rem;color:${isBug ? '#FDA4AF' : '#6EE7B7'};">「${out}」${isBug ? '（80点以上なのにC!）' : ''}</strong></div>
+        <div class="lab-pills"><button type="button" class="lab-pill ${ifFixed ? 'on' : ''}" onclick="toggleIfFixed()">${ifFixed ? '✓ 順番修正済' : '🔧 順番を修正する'}</button></div>`;
 }
 
 function renderS2() {
+    renderForLab();
+    renderIfLab();
     const w = document.getElementById('s2-checks'); if (!w) return;
     w.innerHTML = `
-        <div class="chk-card ${s2Ok[1] ? 'ok' : ''}"><strong>問1：</strong>上の for文（1〜5の偶数を足す）が終わった後の <code>合計</code> は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(1,true,this)">6</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">9</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">15</button></div></div>
-        <div class="chk-card ${s2Ok[2] ? 'ok' : ''}"><strong>問2：</strong><code>if / elseif</code> 文の条件が複数あてはまるとき、実行されるのは？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(2,true,this)">最初に真のブロックだけ</button><button type="button" class="opt-btn" onclick="chkS2(2,false,this)">当てはまる全部</button></div></div>`;
+        <div class="chk-card ${s2Ok[1] ? 'ok' : ''}" id="chk-s2-1"><strong>問1：</strong>上の for文（1〜5の偶数を足す）が終わった後の <code>合計</code> は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(1,true,this)">6</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">9</button><button type="button" class="opt-btn" onclick="chkS2(1,false,this)">15</button></div>
+            <div class="chk-fb" id="chk-s2-fb-1"></div></div>
+        <div class="chk-card ${s2Ok[2] ? 'ok' : ''}" id="chk-s2-2"><strong>問2：</strong><code>if / elseif</code> 文の条件が複数あてはまるとき、実行されるのは？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS2(2,true,this)">最初に真のブロックだけ</button><button type="button" class="opt-btn" onclick="chkS2(2,false,this)">当てはまる全部</button></div>
+            <div class="chk-fb" id="chk-s2-fb-2"></div></div>`;
 }
 function chkS2(id, ok, btn) {
+    const card = document.getElementById(`chk-s2-${id}`);
+    card?.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { sound.playSuccess(); s2Ok[id] = true; if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    const fb = document.getElementById(`chk-s2-fb-${id}`);
+    const msgs = {
+        1: ok ? '⭕ 正解！1〜5の偶数は 2 と 4 だけなので、合計 = 2 + 4 = 6 だよ！' : '❌ 惜しい！15は全部足した値、9は奇数(1+3+5)の和だよ。偶数(2+4)だけ足そう！',
+        2: ok ? '⭕ 正解！上から順に判定して、最初に真になった1ブロックだけ実行して抜けるよ！' : '❌ 惜しい！全部実行されるのは独立した if を並べたときだよ。if-elseif は最初の1つだけ！'
+    };
+    if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
+    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
+function setBoundOp(op) { boundOp = op; sound.playClick(); renderBoundaryLab(); }
+function renderBoundaryLab() {
+    const el = document.getElementById('s3-boundary-lab'); if (!el) return;
+    const inc = boundOp === '>=';
+    const r79 = '補習', r80 = inc ? '合格' : '補習', r81 = '合格';
+    el.innerHTML = `<div class="lab-mini-title">📏 境界数直線ラボ（白丸○=含まず / 黒丸●=含む）</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-pill ${!inc ? 'on' : ''}" onclick="setBoundOp('>')">点数 &gt; 80（バグ）</button>
+            <button type="button" class="lab-pill ${inc ? 'on' : ''}" onclick="setBoundOp('>=')">点数 &gt;= 80（修正）</button>
+        </div>
+        <svg viewBox="0 0 260 44" width="100%" style="max-width:260px;margin:2px auto;display:block;">
+            <line x1="20" y1="22" x2="240" y2="22" stroke="#64748B" stroke-width="2"/>
+            <line x1="120" y1="22" x2="240" y2="22" stroke="#34D399" stroke-width="5"/>
+            <circle cx="120" cy="22" r="7" fill="${inc ? '#34D399' : '#0F172A'}" stroke="#FACC15" stroke-width="2.5"/>
+            <text x="120" y="40" fill="#FEF08A" font-size="10" text-anchor="middle">80点</text>
+            <text x="200" y="13" fill="#6EE7B7" font-size="9.5" text-anchor="middle">合格ゾーン</text>
+        </svg>
+        <div class="lab-note">79点=${r79} ／ 80点=<strong style="color:${inc ? '#6EE7B7' : '#FDA4AF'};">${r80}</strong> ／ 81点=${r81}</div>`;
+}
+function runInfSafetyDemo() {
+    sound.playAlert();
+    const out = document.getElementById('s3-inf-out');
+    if (out) out.innerHTML = '1回目: 敵=12 → 2回目: 敵=12 → 3回目: 敵=12 → 4回目: 敵=12 → <strong>⚠️ 無限ループ警報！（安全装置で停止）</strong>';
+}
+function renderInfDemo() {
+    const el = document.getElementById('s3-inf-demo'); if (!el) return;
+    el.innerHTML = `<div class="lab-mini-title">🚨 更新式忘れ・無限ループ体験</div>
+        <div class="lab-note" style="font-family:Consolas;">while 敵 &gt; 0: 攻撃() （減算なし!）</div>
+        <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="runInfSafetyDemo()">▶ 更新OFFで安全テスト</button></div>
+        <div class="lab-note" id="s3-inf-out">ボタンを押すと5回で安全停止して現象を再現するワン！</div>`;
+}
+
 function renderS3() {
+    renderBoundaryLab();
+    renderInfDemo();
     const w = document.getElementById('s3-checks'); if (!w) return;
     w.innerHTML = `
-        <div class="chk-card ${s3Ok[1] ? 'ok' : ''}"><strong>問1：</strong>「80点以上」に80点ちょうどを含める正しい比較演算子は？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">点数 &gt; 80</button><button type="button" class="opt-btn" onclick="chkS3(1,true,this)">点数 &gt;= 80</button></div></div>
-        <div class="chk-card ${s3Ok[2] ? 'ok' : ''}"><strong>問2：</strong>反復の更新式を書き忘れたときに起きるバグは？
-            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(2,true,this)">無限ループ</button><button type="button" class="opt-btn" onclick="chkS3(2,false,this)">文字化け</button></div></div>`;
+        <div class="chk-card ${s3Ok[1] ? 'ok' : ''}" id="chk-s3-1"><strong>問1：</strong>「80点以上」に80点ちょうどを含める正しい比較演算子は？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(1,false,this)">点数 &gt; 80</button><button type="button" class="opt-btn" onclick="chkS3(1,true,this)">点数 &gt;= 80</button></div>
+            <div class="chk-fb" id="chk-s3-fb-1"></div></div>
+        <div class="chk-card ${s3Ok[2] ? 'ok' : ''}" id="chk-s3-2"><strong>問2：</strong>反復の更新式を書き忘れたときに起きるバグは？
+            <div class="opts-row"><button type="button" class="opt-btn" onclick="chkS3(2,true,this)">無限ループ</button><button type="button" class="opt-btn" onclick="chkS3(2,false,this)">文字化け</button></div>
+            <div class="chk-fb" id="chk-s3-fb-2"></div></div>`;
 }
 function chkS3(id, ok, btn) {
+    const card = document.getElementById(`chk-s3-${id}`);
+    card?.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
     btn.classList.add(ok ? 'correct' : 'wrong');
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    const fb = document.getElementById(`chk-s3-fb-${id}`);
+    const msgs = {
+        1: ok ? '⭕ 正解！イコール付きの「&gt;=」が「以上（境界を含む）」だよ！' : '❌ 惜しい！&gt; だと80点ちょうどが補習に落ちてしまうよ。',
+        2: ok ? '⭕ 正解！条件変数が永遠に変わらず、プログラムが止まらない無限ループになるよ！' : '❌ 惜しい！文字化けは文字コードの不一致だよ。'
+    };
+    if (fb) { fb.innerHTML = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
 const toraModal = LegoUI.createToraModal({
     modalId: 'modal-tora', title: '📘 虎の巻：while / for / if-elseif', soundEngine: sound,
     tabs: [
-        { label: '1. whileループ', html: '<p>条件が<strong>真のあいだ</strong>繰り返す。ループ内で変数を更新しないと無限ループになるので注意！</p>' },
-        { label: '2. for累積', html: '<p><code>合計 ← 0</code> をループ前で初期化し、<code>合計 ← 合計 + 値</code> で積み上げる。</p>' },
-        { label: '3. 境界条件', html: '<p>「以上」は <code>&gt;=</code>、「未満」は <code>&lt;</code>、「以下」は <code>&lt;=</code>、「より大きい」は <code>&gt;</code>。</p>' },
+        { label: '1. while＆無限防止', html: '<p>条件が<strong>真のあいだ</strong>繰り返す。ループ内で必ず<strong>条件変数を更新</strong>する（忘れると無限ループ）！</p>' },
+        { label: '2. for累積＆分岐', html: '<p><code>合計 ← 0</code> で必ず初期化してから加算！<code>if / elseif</code> は<strong>狭い条件（大きい点数など）から上</strong>に書く！</p>' },
+        { label: '3. 境界比較表', html: '<table class="tora-tbl"><thead><tr><th>日本語</th><th>記号</th><th>境界の数字</th></tr></thead><tbody><tr><td>以上</td><td><code>&gt;=</code></td><td>含む ●</td></tr><tr><td>より大きい</td><td><code>&gt;</code></td><td>含まない ○</td></tr><tr><td>以下</td><td><code>&lt;=</code></td><td>含む ●</td></tr><tr><td>未満</td><td><code>&lt;</code></td><td>含まない ○</td></tr></tbody></table>' },
     ]
 });
 
@@ -141,7 +252,7 @@ const quizDataRaw = [
     {
         title: 'Q1. whileループの実行回数',
         text: '図のプログラムを実行したとき、「攻撃」が何回表示されるか。',
-        svg: '<svg viewBox="0 0 380 62" width="100%" style="max-width:380px;"><text x="190" y="20" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">hp ← 10</text><text x="190" y="37" fill="#7DD3FC" font-size="11" font-family="Consolas" text-anchor="middle">while hp &gt; 0:  表示("攻撃") ; hp ← hp - 3</text><text x="190" y="54" fill="#CBD5E1" font-size="10" text-anchor="middle">hpの変化を追って回数を数える</text></svg>',
+        svg: '<svg viewBox="0 0 380 78" width="100%" style="max-width:380px;"><rect x="22" y="8" width="336" height="62" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/><text x="36" y="28" fill="#FEF08A" font-size="11" font-family="Consolas">hp ← 10</text><text x="36" y="46" fill="#7DD3FC" font-size="11" font-family="Consolas">while hp &gt; 0:</text><text x="52" y="62" fill="#6EE7B7" font-size="10.5" font-family="Consolas">表示("攻撃") ; hp ← hp - 3</text></svg>',
         opts: ['3回', '4回', '5回', '6回'],
         ans: 1, exp: 'hp は 10 → 7 → 4 → 1 → -2 と変化するため、条件 hp > 0 が真になる 4回 実行されます。',
         elimReasons: { '3回': 'hp=1 のときもまだ 0 より大きいので実行されます。', '5回': 'hp=-2 のときは条件が偽になり実行されません。', '6回': '減少幅が3のためそこまでは繰り返しません。' }
@@ -149,7 +260,7 @@ const quizDataRaw = [
     {
         title: 'Q2. forループの累積合計',
         text: '図のトレースに従い、<code>for i ← 1 to 4</code> で <code>s ← s + i</code> を実行した後の <code>s</code> は？',
-        svg: '<svg viewBox="0 0 380 56" width="100%" style="max-width:380px;"><text x="190" y="24" fill="#FEF08A" font-size="11" font-family="Consolas" text-anchor="middle">s ← 0 ｜ i: 1 → 2 → 3 → 4</text><text x="190" y="42" fill="#6EE7B7" font-size="10" font-family="Consolas" text-anchor="middle">毎回 s ← s + i</text></svg>',
+        svg: '<svg viewBox="0 0 380 72" width="100%" style="max-width:380px;"><rect x="22" y="8" width="336" height="56" rx="8" fill="#0F172A" stroke="#FACC15" stroke-width="2"/><text x="38" y="28" fill="#FEF08A" font-size="11" font-family="Consolas">s ← 0</text><text x="38" y="45" fill="#7DD3FC" font-size="11" font-family="Consolas">for i ← 1 to 4:</text><text x="56" y="59" fill="#6EE7B7" font-size="10.5" font-family="Consolas">s ← s + i</text><rect x="228" y="18" width="114" height="36" rx="6" fill="#1E293B" stroke="#475569"/><text x="285" y="40" fill="#E2E8F0" font-size="10" text-anchor="middle">i: 1 → 2 → 3 → 4</text></svg>',
         opts: ['6', '9', '10', '14'],
         ans: 2, exp: '0 + 1 + 2 + 3 + 4 = 10 です。',
         elimReasons: { '6': 'i=4 の加算が抜けています（1+2+3）。', '9': '初期値や加算にズレがあります。', '14': 'i=4 までの和は10であり14ではありません。' }
@@ -157,7 +268,7 @@ const quizDataRaw = [
     {
         title: 'Q3. if-elseif の判定順',
         text: '図のプログラムに <code>score = 85</code> を入れたとき、表示される文字はどれか。',
-        svg: '<svg viewBox="0 0 380 70" width="100%" style="max-width:380px;"><text x="190" y="20" fill="#FEF08A" font-size="10.5" font-family="Consolas" text-anchor="middle">if score &gt;= 60: 表示("C")</text><text x="190" y="38" fill="#7DD3FC" font-size="10.5" font-family="Consolas" text-anchor="middle">elseif score &gt;= 80: 表示("B")</text><text x="190" y="56" fill="#CBD5E1" font-size="10.5" font-family="Consolas" text-anchor="middle">else: 表示("D")</text></svg>',
+        svg: '<svg viewBox="0 0 380 80" width="100%" style="max-width:380px;"><rect x="20" y="8" width="246" height="64" rx="8" fill="#0F172A" stroke="#FB923C" stroke-width="2"/><text x="34" y="27" fill="#FEF08A" font-size="10.5" font-family="Consolas">if score &gt;= 60: 表示("C")</text><text x="34" y="45" fill="#7DD3FC" font-size="10.5" font-family="Consolas">elseif score &gt;= 80: 表示("B")</text><text x="34" y="63" fill="#CBD5E1" font-size="10.5" font-family="Consolas">else: 表示("D")</text><rect x="276" y="20" width="86" height="40" rx="7" fill="#78350F" stroke="#FACC15" stroke-width="2"/><text x="319" y="36" fill="#FDE047" font-size="9.5" text-anchor="middle">入力値</text><text x="319" y="52" fill="#FFF" font-size="11" font-weight="bold" font-family="Consolas" text-anchor="middle">score=85</text></svg>',
         opts: ['B', 'C', 'D', 'BC'],
         ans: 1, exp: '上から順に判定されるため、最初の score >= 60 が真になり「C」だけ表示されます。順番ミスは超頻出バグです！',
         elimReasons: { 'B': '先に score >= 60 が真になるため elseif まで到達しません。', 'D': 'score=85 は 60以上なので else には進みません。', 'BC': 'if-elseif では最初の1ブロックだけ実行されます。' }
@@ -173,7 +284,7 @@ const quizDataRaw = [
     {
         title: 'Q5. 剰余(%)による偶数判定',
         text: '図の条件式で「変数 n が偶数である」を表す式はどれか。',
-        svg: '<svg viewBox="0 0 380 52" width="100%" style="max-width:380px;"><text x="190" y="30" fill="#FDBA74" font-size="12" font-family="Consolas" text-anchor="middle">if [  ？  ]:  表示("偶数")</text></svg>',
+        svg: '<svg viewBox="0 0 380 64" width="100%" style="max-width:380px;"><rect x="34" y="10" width="312" height="44" rx="8" fill="#0F172A" stroke="#FDBA74" stroke-width="2"/><text x="190" y="37" fill="#FEF08A" font-size="13" font-family="Consolas" text-anchor="middle">if [  ？  ]: 表示("偶数")</text></svg>',
         opts: ['n % 2 == 0', 'n % 2 == 1', 'n / 2 == 0', 'n * 2 == 0'],
         ans: 0, exp: '2で割った余り（n % 2）が 0 になる数が偶数です。',
         elimReasons: { 'n % 2 == 1': '余りが1になるのは奇数です。', 'n / 2 == 0': '商が0になる式で偶数判定ではありません。', 'n * 2 == 0': 'nが0のときだけ真になります。' }
@@ -181,7 +292,7 @@ const quizDataRaw = [
     {
         title: 'Q6. カウンタ変数の更新順序',
         text: '図の2重ループ（外側3回×内側2回）が完了したときの <code>cnt</code> の値は？',
-        svg: '<svg viewBox="0 0 380 62" width="100%" style="max-width:380px;"><text x="190" y="20" fill="#FEF08A" font-size="10.5" font-family="Consolas" text-anchor="middle">cnt ← 0</text><text x="190" y="37" fill="#7DD3FC" font-size="10.5" font-family="Consolas" text-anchor="middle">for i ← 1 to 3:  for j ← 1 to 2:</text><text x="190" y="54" fill="#6EE7B7" font-size="10.5" font-family="Consolas" text-anchor="middle">    cnt ← cnt + 1</text></svg>',
+        svg: '<svg viewBox="0 0 380 76" width="100%" style="max-width:380px;"><rect x="20" y="8" width="234" height="60" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2"/><text x="34" y="26" fill="#FEF08A" font-size="10.5" font-family="Consolas">cnt ← 0</text><text x="34" y="43" fill="#7DD3FC" font-size="10" font-family="Consolas">for i ← 1 to 3: for j ← 1 to 2:</text><text x="48" y="59" fill="#6EE7B7" font-size="10.5" font-family="Consolas">cnt ← cnt + 1</text><rect x="266" y="16" width="94" height="44" rx="7" fill="#1E293B" stroke="#34D399"/><text x="313" y="35" fill="#A7F3D0" font-size="9.5" text-anchor="middle">外側 3回</text><text x="313" y="50" fill="#FEF08A" font-size="9.5" text-anchor="middle">× 内側 2回</text></svg>',
         opts: ['3', '5', '6', '9'],
         ans: 2, exp: '外側3回それぞれで内側が2回ずつ実行されるので、3 × 2 = 6 回加算されます。',
         elimReasons: { '3': '外側のループ回数だけを数えています。', '5': '回数どうしを掛け算ではなく足し算しています。', '9': '3×3と数えており内側の2回と一致しません。' }
@@ -220,13 +331,25 @@ function answerQuiz(qi, oi, btn) {
     btn.classList.add(oi === q.ans ? 'correct' : 'wrong');
     if (oi === q.ans) sound.playSuccess(); else sound.playAlert();
     const expEl = document.getElementById(`qexp-${qi}`);
-    if (expEl) { expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解ワン！</strong>' : '❌ <strong>不正解ワン！</strong>'} ${q.exp}`; expEl.classList.add('show'); }
+    if (expEl) {
+        const rows = q.opts.map((o) => {
+            const isOk = o === q.opts[q.ans];
+            const reason = isOk ? q.exp : ((q.elimReasons && q.elimReasons[o]) || '条件と合わないため除外できます。');
+            return `<div class="anat-row ${isOk ? 'ok' : 'ng'}"><strong>${isOk ? '⭕ 正解' : '❌ ×'}「${o}」</strong><span>${reason}</span></div>`;
+        }).join('');
+        expEl.innerHTML = `${oi === q.ans ? '✅ <strong>正解ワン！</strong>' : '❌ <strong>不正解ワン！</strong>'} ${q.exp}<div class="anat-wrap"><button type="button" class="btn-anat-all" onclick="toggleAnat(${qi})">📋 全4選択肢の○×解剖を見る</button><div class="anat-all-box" id="qanat-${qi}">${rows}</div></div>`;
+        expEl.classList.add('show');
+    }
     const answered = Object.keys(quizAnswers).length;
     const correct = Object.keys(quizAnswers).filter(k => quizAnswers[k] === quizData[k].ans).length;
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
     updateHud();
+}
+function toggleAnat(qi) {
+    document.getElementById(`qanat-${qi}`)?.classList.toggle('show');
+    sound.playClick();
 }
 function showClear() {
     sound.playFanfare(); showScreen('screen-clear');
@@ -239,4 +362,4 @@ function showClear() {
     });
 }
 
-prepareQuiz(); renderQuiz(); renderS2(); renderS3(); drawDojo(); updateHud();
+prepareQuiz(); renderQuiz(); renderTraceTable(); renderS2(); renderS3(); drawDojo(); updateHud();

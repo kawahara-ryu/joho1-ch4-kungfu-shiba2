@@ -78,3 +78,31 @@ h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.22rem); color: var(--gold); }
 .c-stat span { display: block; font-size: 0.72rem; color: #D6D3D1; }
 .c-stat strong { font-size: 1.25rem; color: var(--gold); }
 @media (max-width: 560px) { .st-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hero-banner-img { max-height: 150px; } }
+
+/* === v2.0 理解深化ギミック === */
+.trace-wrap { margin: 8px 0; overflow-x: auto; }
+.lab-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.mini-lab-card { background: rgba(15, 23, 42, 0.9); border: 1.5px solid #44403C; border-radius: 10px; padding: 10px; text-align: center; }
+.lab-mini-title { font-size: 0.78rem; font-weight: 900; color: #FEF08A; margin-bottom: 5px; }
+.lab-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 6px 0; }
+.lab-pill, .lab-act-btn { border: 1.5px solid #57534E; background: #292524; color: #F5F5F4; border-radius: 8px; padding: 4px 9px; font-size: 0.73rem; font-weight: 800; cursor: pointer; font-family: inherit; }
+.lab-pill.on { border-color: #FACC15; background: #854D0E; color: #FEF08A; }
+.lab-act-btn.ghost { opacity: 0.85; }
+.lab-note { font-size: 0.75rem; color: #E7E5E4; line-height: 1.5; }
+.mini-tbl, .tora-tbl { width: 100%; border-collapse: collapse; font-size: 0.75rem; font-family: "JetBrains Mono", Consolas, monospace; margin-top: 4px; }
+.mini-tbl th, .mini-tbl td, .tora-tbl th, .tora-tbl td { border: 1px solid #44403C; padding: 4px 6px; text-align: center; }
+.mini-tbl th, .tora-tbl th { background: rgba(146, 64, 14, 0.55); color: #FEF08A; }
+.mini-tbl tr.is-cur td { background: rgba(250, 204, 21, 0.25); color: #FEF08A; font-weight: 900; }
+.mini-tbl tr.is-exit td { background: rgba(16, 185, 129, 0.26); color: #ECFDF5; font-weight: 900; }
+.chk-fb { display: none; margin-top: 6px; padding: 6px 8px; border-radius: 7px; font-size: 0.75rem; line-height: 1.45; }
+.chk-fb.show { display: block; }
+.chk-fb.ok { background: rgba(16, 185, 129, 0.18); border-left: 3px solid #34D399; color: #ECFDF5; }
+.chk-fb.ng { background: rgba(244, 63, 94, 0.18); border-left: 3px solid #FB7185; color: #FFE4E6; }
+.anat-wrap { margin-top: 7px; }
+.btn-anat-all { background: rgba(146, 64, 14, 0.55); color: #FEF08A; border: 1.5px solid #FACC15; border-radius: 8px; padding: 4px 10px; font-size: 0.73rem; font-weight: 900; cursor: pointer; font-family: inherit; }
+.anat-all-box { display: none; margin-top: 6px; flex-direction: column; gap: 4px; }
+.anat-all-box.show { display: flex; }
+.anat-row { border-radius: 7px; padding: 5px 8px; font-size: 0.73rem; line-height: 1.45; display: flex; flex-direction: column; gap: 1px; }
+.anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
+.anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
+@media (max-width: 560px) { .lab-grid-2 { grid-template-columns: minmax(0, 1fr); } }
