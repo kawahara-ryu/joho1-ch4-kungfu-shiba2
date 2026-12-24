@@ -106,3 +106,11 @@ h2 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.22rem); color: var(--gold); }
 .anat-row.ok { background: rgba(16, 185, 129, 0.15); border-left: 3px solid #34D399; color: #ECFDF5; }
 .anat-row.ng { background: rgba(244, 63, 94, 0.13); border-left: 3px solid #FB7185; color: #FFE4E6; }
 @media (max-width: 560px) { .lab-grid-2 { grid-template-columns: minmax(0, 1fr); } }
+/* === v3.0 個別神ギミック === */
+.nest-grid { display: grid; gap: 5px; max-width: 280px; margin: 6px auto; }
+.nest-cell { background: #1E293B; border: 1.5px solid #44403C; border-radius: 6px; padding: 6px 2px; font-size: 0.72rem; font-family: "JetBrains Mono", Consolas, monospace; color: #94A3B8; }
+.nest-cell.on { background: rgba(146, 64, 14, 0.65); border-color: #FACC15; color: #FEF08A; font-weight: 900; }
+.nest-cell.cur { background: #FACC15; color: #0F172A; }
+.bugfix-code { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.84rem; background: #020617; border: 1px solid #44403C; border-radius: 8px; padding: 8px; margin: 6px 0; line-height: 1.7; }
+.bug-tok { font-family: "JetBrains Mono", Consolas, monospace; font-size: 0.88rem; font-weight: 900; padding: 1px 8px; border-radius: 6px; cursor: pointer; border: 2px solid #FB7185; background: rgba(127, 29, 29, 0.55); color: #FFE4E6; }
+.bug-tok.fixed { border-color: #34D399; background: rgba(6, 78, 59, 0.6); color: #A7F3D0; }

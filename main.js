@@ -9,6 +9,8 @@ const s3Ok = { 1: false, 2: false };
 let forStep = 0;
 let ifScore = 85, ifFixed = false;
 let boundOp = '>';
+let nestOuter = 3, nestInner = 2, nestStep = 0;
+let bugFixedOp = false;
 const clearedStages = { 1: false, 2: false, 3: false, 4: false };
 
 function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id)?.classList.add('active'); }
@@ -93,9 +95,11 @@ function doAttack(dmg) {
     const exit = enemy === 0;
     traceRows.push({ n: loops, move: dmg === 4 ? '旋風脚(-4)' : 'パンチ(-1)', rem: enemy, cond: exit ? '偽 → 脱出！' : '真 → 継続', exit });
     sound.playClick();
+    if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 0);
     if (exit) {
         sound.playSuccess();
         clearedStages[1] = true;
+        if (window.LegoDeepLearn) LegoDeepLearn.markTodo(1, 1);
         const b = document.getElementById('badge-s1');
         if (b) { b.textContent = '撃破完了 ✓'; b.classList.add('ok'); }
         document.getElementById('s1-msg') && (document.getElementById('s1-msg').textContent = `🎉 敵が0になって while ループ終了！（反復 ${loops} 回）出口扉が開いたワン！`);
@@ -154,9 +158,38 @@ function renderIfLab() {
         <div class="lab-pills"><button type="button" class="lab-pill ${ifFixed ? 'on' : ''}" onclick="toggleIfFixed()">${ifFixed ? '✓ 順番修正済' : '🔧 順番を修正する'}</button></div>`;
 }
 
+function setNestSize(o, i) { nestOuter = o; nestInner = i; nestStep = 0; sound.playClick(); renderNestedLab(); }
+function stepNested() { const max = nestOuter * nestInner; if (nestStep < max) nestStep++; sound.playClick(); if (nestStep === max && window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 0); renderNestedLab(); }
+function fillNested() { nestStep = nestOuter * nestInner; sound.playSuccess(); if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 0); renderNestedLab(); }
+function renderNestedLab() {
+    const el = document.getElementById('s2-nested-lab'); if (!el) return;
+    const total = nestOuter * nestInner;
+    let cells = '';
+    let idx = 0;
+    for (let i = 1; i <= nestOuter; i++) {
+        for (let j = 1; j <= nestInner; j++) {
+            idx++;
+            const on = idx <= nestStep;
+            const cur = idx === nestStep;
+            cells += `<div class="nest-cell ${on ? 'on' : ''} ${cur ? 'cur' : ''}">(${i},${j})</div>`;
+        }
+    }
+    el.innerHTML = `<div class="lab-mini-title">🧩 2重ループ道場タイル（外側 ${nestOuter} × 内側 ${nestInner} ＝ 合計 ${total} 回）</div>
+        <div class="lab-pills">
+            ${[[2, 2], [3, 2], [3, 3], [4, 3]].map(([o, i]) => `<button type="button" class="lab-pill ${nestOuter === o && nestInner === i ? 'on' : ''}" onclick="setNestSize(${o},${i})">${o}×${i}</button>`).join('')}
+        </div>
+        <div class="nest-grid" style="grid-template-columns:repeat(${nestInner}, minmax(0, 1fr));">${cells}</div>
+        <div class="lab-pills">
+            <button type="button" class="lab-act-btn" onclick="stepNested()">▶ 1マス実行 (${nestStep}/${total})</button>
+            <button type="button" class="lab-act-btn" onclick="fillNested()">⚡ 全実行</button>
+            <button type="button" class="lab-act-btn ghost" onclick="setNestSize(${nestOuter},${nestInner})">戻す</button>
+        </div>`;
+}
+
 function renderS2() {
     renderForLab();
     renderIfLab();
+    renderNestedLab();
     const w = document.getElementById('s2-checks'); if (!w) return;
     w.innerHTML = `
         <div class="chk-card ${s2Ok[1] ? 'ok' : ''}" id="chk-s2-1"><strong>問1：</strong>上の for文（1〜5の偶数を足す）が終わった後の <code>合計</code> は？
@@ -176,7 +209,7 @@ function chkS2(id, ok, btn) {
         2: ok ? '⭕ 正解！上から順に判定して、最初に真になった1ブロックだけ実行して抜けるよ！' : '❌ 惜しい！全部実行されるのは独立した if を並べたときだよ。if-elseif は最初の1つだけ！'
     };
     if (fb) { fb.textContent = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
-    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    if (ok) { sound.playSuccess(); s2Ok[id] = true; card?.classList.add('ok'); if (s2Ok[1] && s2Ok[2]) { clearedStages[2] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(2, 1); const b = document.getElementById('badge-s2'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
@@ -212,7 +245,35 @@ function renderInfDemo() {
         <div class="lab-note" id="s3-inf-out">ボタンを押すと5回で安全停止して現象を再現するワン！</div>`;
 }
 
+function toggleBugfixOp() { bugFixedOp = !bugFixedOp; sound.playClick(); if (bugFixedOp && window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 0); renderBugfixLab(''); }
+function runBugfixTest() {
+    let hp = 12, cnt = 0;
+    const seq = [];
+    while (bugFixedOp ? hp > 0 : hp >= 0) {
+        seq.push(hp);
+        hp -= 3;
+        cnt++;
+        if (cnt > 10) break;
+    }
+    if (bugFixedOp) {
+        sound.playSuccess();
+        if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 0);
+        renderBugfixLab(`⭕ 修正版：実行 ${cnt}回（hp推移: ${seq.join('→')}→0）。敵が0になった時点でピタッと停止！`, true);
+    } else {
+        sound.playAlert();
+        renderBugfixLab(`❌ バグ版：実行 ${cnt}回（hp推移: ${seq.join('→')}→-3）。hp=0 のときまで余計に1回暴発したワン！`, false);
+    }
+}
+function renderBugfixLab(resMsg, ok = false) {
+    const el = document.getElementById('s3-bugfix-lab'); if (!el) return;
+    el.innerHTML = `<div class="lab-mini-title">🔧 1行バグ直し道場（赤枠をタップして修正しよう！）</div>
+        <div class="bugfix-code">hp ← 12 ／ while hp <button type="button" class="bug-tok ${bugFixedOp ? 'fixed' : ''}" onclick="toggleBugfixOp()">${bugFixedOp ? '&gt;' : '&gt;='}</button> 0 : 攻撃() ; hp ← hp - 3</div>
+        <div class="lab-pills"><button type="button" class="lab-act-btn" onclick="runBugfixTest()">▶ 実行テスト</button></div>
+        ${resMsg ? `<div class="chk-fb show ${ok ? 'ok' : 'ng'}" style="text-align:left;">${resMsg}</div>` : '<div class="lab-note">敵(hp)が0になったら止めたいのに、バグ版は「&gt;=」のせいで1回多く攻撃するぞ！</div>'}`;
+}
+
 function renderS3() {
+    renderBugfixLab('');
     renderBoundaryLab();
     renderInfDemo();
     const w = document.getElementById('s3-checks'); if (!w) return;
@@ -234,7 +295,7 @@ function chkS3(id, ok, btn) {
         2: ok ? '⭕ 正解！条件変数が永遠に変わらず、プログラムが止まらない無限ループになるよ！' : '❌ 惜しい！文字化けは文字コードの不一致だよ。'
     };
     if (fb) { fb.innerHTML = msgs[id]; fb.className = `chk-fb show ${ok ? 'ok' : 'ng'}`; }
-    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
+    if (ok) { sound.playSuccess(); s3Ok[id] = true; card?.classList.add('ok'); if (s3Ok[1] && s3Ok[2]) { clearedStages[3] = true; if (window.LegoDeepLearn) LegoDeepLearn.markTodo(3, 1); const b = document.getElementById('badge-s3'); if (b) { b.textContent = 'クリア済 ✓'; b.classList.add('ok'); } } updateHud(); }
     else sound.playAlert();
 }
 
@@ -345,6 +406,7 @@ function answerQuiz(qi, oi, btn) {
     const b4 = document.getElementById('badge-s4');
     if (b4) { b4.textContent = `${correct} / 6 問`; if (answered === 6) { b4.classList.add('ok'); clearedStages[4] = true; updateHud(); } }
     document.getElementById('clear-quiz') && (document.getElementById('clear-quiz').textContent = `${correct}/6`);
+    if (window.LegoDeepLearn) LegoDeepLearn.onAnswer(qi, oi === q.ans);
     updateHud();
 }
 function toggleAnat(qi) {
@@ -363,3 +425,63 @@ function showClear() {
 }
 
 prepareQuiz(); renderQuiz(); renderTraceTable(); renderS2(); renderS3(); drawDojo(); updateHud();
+if (window.LegoDeepLearn) {
+    LegoDeepLearn.init({
+        charName: 'カンフー柴',
+        sound,
+        stageTodos: {
+            1: ['1回以上攻撃する', '木人12体を撃破'],
+            2: ['2重ループを完走', '確認2問を正解'],
+            3: ['1行バグを修正実行', '確認2問を正解']
+        },
+        hintsByTitle: {
+            'Q1. whileループの実行回数': 'hp を 10 → 7 → 4 → 1 → -2 とメモに書き出そう！',
+            'Q2. forループの累積合計': 's が 0 → 1 → 3 → 6 → 10 と増えるのを1歩ずつ追おう！',
+            'Q3. if-elseif の判定順': 'score=85 は「最初の条件 >= 60」を満たすかな？',
+            'Q4. 境界条件の読み取り': '「以上・以下」は黒丸●＝イコール付き！「かつ」は AND！',
+            'Q5. 剰余(%)による偶数判定': '2で割った「余り（%）」が0になるのが偶数だよ！',
+            'Q6. カウンタ変数の更新順序': '外側の1回ごとに内側が丸ごと全部回る（掛け算）！'
+        },
+        analogyByTitle: {
+            'Q1. whileループの実行回数': { story: '体力が1残っているうちはまだ立っているから、もう1発パンチが飛んでいくワン！', trap: 'hp=1を数え忘れて3回にしちゃうミスに要注意！' },
+            'Q2. forループの累積合計': { story: '貯金箱に1円・2円・3円・4円と毎日入れる感じ！最後に中身は10円になるワン！', trap: 'forの終了値4「以下」を忘れずに最後まで足そう！' },
+            'Q3. if-elseif の判定順': { story: '上からふるいに掛けるイメージ！大きい穴(60点以上)を先に置くと85点まで落ちちゃうワン！', trap: '条件は必ず「厳しい（狭い）」ほうを先に書くこと！' },
+            'Q4. 境界条件の読み取り': { story: '遊園地の「身長120cm以上」は120cmちょうどの子も乗れる＝イコール付き(>=)だワン！', trap: 'ANDとORを入れ替えた選択肢を必ずチェック！' },
+            'Q5. 剰余(%)による偶数判定': { story: 'お団子を2人で分けて余りが出なければ(余り0)偶数ワン！', trap: '割り算の商(/)と余り(%)を見間違えないこと！' },
+            'Q6. カウンタ変数の更新順序': { story: '3セット × 各セット2回の筋トレ ＝ 合計6回スクワットだワン！', trap: '3 + 2 = 5 と足し算してしまうのが典型ミス！' }
+        },
+        weapons: [
+            { title: 'while＆境界条件', formula: '以上 >= / より大 > / 未満 <', tip: '更新式忘れ＝無限ループ！境界の1回ズレは小さい例で検算！' },
+            { title: 'if-elseif の順番', formula: '狭い条件を上から先に！', tip: '最初に真になった1ブロックだけ実行して即終了。' },
+            { title: '2重ループ回数', formula: '外側回数 × 内側回数', tip: '足し算ではなく掛け算！タイル図で即確認！' }
+        ],
+        okawariGen() {
+            const pick = Math.floor(Math.random() * 2);
+            if (pick === 0) {
+                const hp = [7, 8, 9, 10, 11, 13, 14][Math.floor(Math.random() * 7)];
+                const dmg = [2, 3, 4][Math.floor(Math.random() * 3)];
+                let cur = hp, cnt = 0;
+                const seq = [];
+                while (cur > 0) { seq.push(cur); cur -= dmg; cnt++; }
+                const opts = Array.from(new Set([`${cnt}回`, `${Math.max(1, cnt - 1)}回`, `${cnt + 1}回`, `${cnt + 2}回`])).slice(0, 4).sort(() => Math.random() - 0.5);
+                return { qHtml: `<code>hp ← ${hp}</code> のとき、<code>while hp &gt; 0 : 表示("撃") ; hp ← hp - ${dmg}</code> で「撃」は何回表示される？`, opts, ansIdx: opts.indexOf(`${cnt}回`), exp: `hp は ${seq.join(' → ')} → ${cur} なので <strong>${cnt}回</strong>！` };
+            }
+            const end = [4, 5, 6, 7][Math.floor(Math.random() * 4)];
+            const onlyEven = Math.random() < 0.5;
+            let sum = 0;
+            const added = [];
+            for (let i = 1; i <= end; i++) {
+                if (!onlyEven || i % 2 === 0) { sum += i; added.push(i); }
+            }
+            const allSum = (end * (end + 1)) / 2;
+            const opts = Array.from(new Set([String(sum), String(sum + 1), String(Math.max(1, sum - 2)), String(allSum), String(sum + end)])).slice(0, 4).sort(() => Math.random() - 0.5);
+            return {
+                qHtml: onlyEven
+                    ? `<code>s ← 0</code> から <code>for i ← 1 to ${end}</code> で <strong>偶数だけ</strong> <code>s ← s + i</code> した結果は？`
+                    : `<code>s ← 0</code> から <code>for i ← 1 to ${end}</code> で毎回 <code>s ← s + i</code> した結果は？`,
+                opts, ansIdx: opts.indexOf(String(sum)),
+                exp: `${added.join(' + ')} = <strong>${sum}</strong> だよ！`
+            };
+        }
+    });
+}
