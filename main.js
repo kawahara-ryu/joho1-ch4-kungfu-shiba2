@@ -308,52 +308,232 @@ const toraModal = LegoUI.createToraModal({
     ]
 });
 
-/* S4: 共通テスト実戦演習（6問・中立SVG・バイアス0/6） */
+/* S4: 共通テスト実戦演習（6問・模試クオリティ複合資料・バイアス0/6） */
 const quizDataRaw = [
     {
         title: 'Q1. whileループの実行回数',
-        text: '図のプログラムを実行したとき、「攻撃」が何回表示されるか。',
-        svg: '<svg viewBox="0 0 380 78" width="100%" style="max-width:380px;"><rect x="22" y="8" width="336" height="62" rx="8" fill="#0F172A" stroke="#38BDF8" stroke-width="2"/><text x="36" y="28" fill="#FEF08A" font-size="11" font-family="Consolas">hp ← 10</text><text x="36" y="46" fill="#7DD3FC" font-size="11" font-family="Consolas">while hp &gt; 0:</text><text x="52" y="62" fill="#6EE7B7" font-size="10.5" font-family="Consolas">表示("攻撃") ; hp ← hp - 3</text></svg>',
+        text: '資料のプログラムを実行したとき、「攻撃」が合計で何回表示されるか。',
+        guideHint: 'トレース表の3周目以降を埋めよう！hp が「1」のときも、条件 hp > 0 は真になるかな？',
+        svg: `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📋 プログラム1 ＆ 表1：whileループ実行トレース表</div>
+            <div class="mock-vis-dual">
+                <div class="mock-dncl">
+                    <div class="mock-dncl-head">プログラム1（DNCL・全5行）</div>
+                    <pre class="mock-dncl-body"><span class="mock-ln">01</span>hp ← <span class="num">10</span>  <span class="cmt"># 初期HP</span>
+<span class="mock-ln">02</span><span class="kw">while</span> hp &gt; <span class="num">0</span>:
+<span class="mock-ln">03</span>  <span class="kw">表示する</span>(<span class="str">"攻撃"</span>)
+<span class="mock-ln">04</span>  hp ← hp - <span class="num">3</span>
+<span class="mock-ln">05</span><span class="cmt"># 終了後のhpを確認せよ</span></pre>
+                </div>
+                <div class="mock-tbl-box">
+                    <div class="mock-tbl-head">表1：hp の推移と条件判定</div>
+                    <table class="mock-tbl">
+                        <thead><tr><th>回</th><th>判定時のhp</th><th>hp &gt; 0</th><th>更新後hp</th></tr></thead>
+                        <tbody>
+                            <tr><td>1</td><td>10</td><td class="ok-mark">真 ○</td><td>7</td></tr>
+                            <tr><td>2</td><td>7</td><td class="ok-mark">真 ○</td><td>4</td></tr>
+                            <tr><td>3</td><td class="q-blank" data-reveal="4">［ ？ ］</td><td class="q-blank" data-reveal="真 ○">［ ？ ］</td><td class="q-blank" data-reveal="1">［ ？ ］</td></tr>
+                            <tr><td>4〜</td><td class="q-blank" data-reveal="1 → -2">［ ？ ］</td><td class="q-blank" data-reveal="真 → 偽">［ ？ ］</td><td class="q-blank" data-reveal="停止">［ ？ ］</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`,
         opts: ['3回', '4回', '5回', '6回'],
         ans: 1, exp: 'hp は 10 → 7 → 4 → 1 → -2 と変化するため、条件 hp > 0 が真になる 4回 実行されます。',
         elimReasons: { '3回': 'hp=1 のときもまだ 0 より大きいので実行されます。', '5回': 'hp=-2 のときは条件が偽になり実行されません。', '6回': '減少幅が3のためそこまでは繰り返しません。' }
     },
     {
         title: 'Q2. forループの累積合計',
-        text: '図のトレースに従い、<code>for i ← 1 to 4</code> で <code>s ← s + i</code> を実行した後の <code>s</code> は？',
-        svg: '<svg viewBox="0 0 380 72" width="100%" style="max-width:380px;"><rect x="22" y="8" width="336" height="56" rx="8" fill="#0F172A" stroke="#FACC15" stroke-width="2"/><text x="38" y="28" fill="#FEF08A" font-size="11" font-family="Consolas">s ← 0</text><text x="38" y="45" fill="#7DD3FC" font-size="11" font-family="Consolas">for i ← 1 to 4:</text><text x="56" y="59" fill="#6EE7B7" font-size="10.5" font-family="Consolas">s ← s + i</text><rect x="228" y="18" width="114" height="36" rx="6" fill="#1E293B" stroke="#475569"/><text x="285" y="40" fill="#E2E8F0" font-size="10" text-anchor="middle">i: 1 → 2 → 3 → 4</text></svg>',
+        text: '資料のプログラムとトレース表に従い、<code>for i ← 1 to 4</code> で処理を終えた後の <code>s</code> の値はどれか。',
+        guideHint: '各回の「更新前の s」にそのときの「i」を1行ずつ足して、表2の［ ？ ］を最後まで埋めよう！',
+        svg: `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📋 プログラム2 ＆ 表2：累積合計のステップトレース</div>
+            <div class="mock-vis-dual">
+                <div class="mock-dncl">
+                    <div class="mock-dncl-head">プログラム2（DNCL・全4行）</div>
+                    <pre class="mock-dncl-body"><span class="mock-ln">01</span>s ← <span class="num">0</span>   <span class="cmt"># 合計を初期化</span>
+<span class="mock-ln">02</span><span class="kw">for</span> i ← <span class="num">1</span> <span class="kw">to</span> <span class="num">4</span>:
+<span class="mock-ln">03</span>  s ← s + i
+<span class="mock-ln">04</span><span class="kw">表示する</span>(s)</pre>
+                </div>
+                <div class="mock-tbl-box">
+                    <div class="mock-tbl-head">表2：変数 i と累積値 s の変化</div>
+                    <table class="mock-tbl">
+                        <thead><tr><th>時点</th><th>i</th><th>計算</th><th>更新後のs</th></tr></thead>
+                        <tbody>
+                            <tr><td>初期</td><td>-</td><td>初期化</td><td>0</td></tr>
+                            <tr><td>1周目</td><td>1</td><td>0 + 1</td><td>1</td></tr>
+                            <tr><td>2周目</td><td>2</td><td>1 + 2</td><td>3</td></tr>
+                            <tr><td>3周目</td><td>3</td><td>3 + 3</td><td class="q-blank" data-reveal="6">［ ？ ］</td></tr>
+                            <tr><td>4周目</td><td>4</td><td>直前のs + 4</td><td class="q-blank" data-reveal="10">［ ？ ］</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`,
         opts: ['6', '9', '10', '14'],
         ans: 2, exp: '0 + 1 + 2 + 3 + 4 = 10 です。',
         elimReasons: { '6': 'i=4 の加算が抜けています（1+2+3）。', '9': '初期値や加算にズレがあります。', '14': 'i=4 までの和は10であり14ではありません。' }
     },
     {
         title: 'Q3. if-elseif の判定順',
-        text: '図のプログラムに <code>score = 85</code> を入れたとき、表示される文字はどれか。',
-        svg: '<svg viewBox="0 0 380 80" width="100%" style="max-width:380px;"><rect x="20" y="8" width="246" height="64" rx="8" fill="#0F172A" stroke="#FB923C" stroke-width="2"/><text x="34" y="27" fill="#FEF08A" font-size="10.5" font-family="Consolas">if score &gt;= 60: 表示("C")</text><text x="34" y="45" fill="#7DD3FC" font-size="10.5" font-family="Consolas">elseif score &gt;= 80: 表示("B")</text><text x="34" y="63" fill="#CBD5E1" font-size="10.5" font-family="Consolas">else: 表示("D")</text><rect x="276" y="20" width="86" height="40" rx="7" fill="#78350F" stroke="#FACC15" stroke-width="2"/><text x="319" y="36" fill="#FDE047" font-size="9.5" text-anchor="middle">入力値</text><text x="319" y="52" fill="#FFF" font-size="11" font-weight="bold" font-family="Consolas" text-anchor="middle">score=85</text></svg>',
+        text: '資料のプログラムと流れ図に <code>score = 85</code> を入力したとき、画面に表示される文字はどれか。',
+        guideHint: '流れ図を上から順番にたどろう！score = 85 は「最初のひし形（score >= 60）」で Yes / No どちらへ進むかな？',
+        svg: `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📋 プログラム3 ＆ 図3：条件分岐フローチャート（入力 score = 85）</div>
+            <div class="mock-vis-dual">
+                <div class="mock-dncl">
+                    <div class="mock-dncl-head">プログラム3（DNCL・全6行）</div>
+                    <pre class="mock-dncl-body"><span class="mock-ln">01</span>score ← <span class="num">85</span>
+<span class="mock-ln">02</span><span class="kw">もし</span> score &gt;= <span class="num">60</span> <span class="kw">ならば</span>:
+<span class="mock-ln">03</span>  <span class="kw">表示する</span>(<span class="str">"C"</span>)
+<span class="mock-ln">04</span><span class="kw">そうでなくもし</span> score &gt;= <span class="num">80</span> <span class="kw">ならば</span>:
+<span class="mock-ln">05</span>  <span class="kw">表示する</span>(<span class="str">"B"</span>)
+<span class="mock-ln">06</span><span class="kw">そうでなければ</span>: <span class="kw">表示する</span>(<span class="str">"D"</span>)</pre>
+                </div>
+                <div class="mock-vis-svg-box">
+                    <svg viewBox="0 0 320 168" role="img" aria-label="if-elseif判定順序フローチャート">
+                        <rect x="0" y="0" width="320" height="168" rx="6" fill="#0B152B"/>
+                        <rect x="92" y="8" width="108" height="24" rx="12" fill="#78350F" stroke="#FACC15" stroke-width="1.6"/>
+                        <text x="146" y="24" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">入力 score = 85</text>
+                        <line x1="146" y1="32" x2="146" y2="45" stroke="#94A3B8" stroke-width="1.6"/>
+                        <polygon points="146,45 212,67 146,89 80,67" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                        <text x="146" y="71" fill="#E0F2FE" font-size="10.5" font-weight="bold" text-anchor="middle">score &gt;= 60 ?</text>
+                        <line x1="212" y1="67" x2="244" y2="67" stroke="#86EFAC" stroke-width="1.8"/>
+                        <text x="228" y="61" fill="#86EFAC" font-size="9.5" font-weight="bold" text-anchor="middle">Yes</text>
+                        <rect x="244" y="53" width="66" height="28" rx="5" fill="#064E3B" stroke="#34D399" stroke-width="1.5"/>
+                        <text x="277" y="71" fill="#DCFCE7" font-size="11" font-weight="bold" text-anchor="middle">表示 "C"</text>
+                        <line x1="146" y1="89" x2="146" y2="104" stroke="#FDA4AF" stroke-width="1.6"/>
+                        <text x="131" y="99" fill="#FDA4AF" font-size="9.5" font-weight="bold">No</text>
+                        <polygon points="146,104 212,126 146,148 80,126" fill="#1E293B" stroke="#FB923C" stroke-width="1.8"/>
+                        <text x="146" y="130" fill="#FED7AA" font-size="10.5" font-weight="bold" text-anchor="middle">score &gt;= 80 ?</text>
+                        <line x1="212" y1="126" x2="244" y2="126" stroke="#86EFAC" stroke-width="1.8"/>
+                        <text x="228" y="120" fill="#86EFAC" font-size="9.5" font-weight="bold" text-anchor="middle">Yes</text>
+                        <rect x="244" y="112" width="66" height="28" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.5"/>
+                        <text x="277" y="130" fill="#DBEAFE" font-size="11" font-weight="bold" text-anchor="middle">表示 "B"</text>
+                        <line x1="80" y1="126" x2="54" y2="126" stroke="#FDA4AF" stroke-width="1.6"/>
+                        <text x="67" y="120" fill="#FDA4AF" font-size="9.5" font-weight="bold" text-anchor="middle">No</text>
+                        <rect x="8" y="112" width="46" height="28" rx="5" fill="#334155" stroke="#94A3B8" stroke-width="1.4"/>
+                        <text x="31" y="130" fill="#E2E8F0" font-size="10.5" font-weight="bold" text-anchor="middle">"D"</text>
+                        <text x="146" y="162" fill="#94A3B8" font-size="9.2" text-anchor="middle">※ Yes に進んだらその枝だけ実行して分岐全体が終了</text>
+                    </svg>
+                </div>
+            </div>
+        </div>`,
         opts: ['B', 'C', 'D', 'BC'],
         ans: 1, exp: '上から順に判定されるため、最初の score >= 60 が真になり「C」だけ表示されます。順番ミスは超頻出バグです！',
         elimReasons: { 'B': '先に score >= 60 が真になるため elseif まで到達しません。', 'D': 'score=85 は 60以上なので else には進みません。', 'BC': 'if-elseif では最初の1ブロックだけ実行されます。' }
     },
     {
         title: 'Q4. 境界条件の読み取り',
-        text: '図のように「0以上10以下」を正しく判定する論理式はどれか。',
-        svg: '<svg viewBox="0 0 380 54" width="100%" style="max-width:380px;"><line x1="60" y1="30" x2="320" y2="30" stroke="#94A3B8" stroke-width="2"/><circle cx="120" cy="30" r="6" fill="#FACC15"/><circle cx="260" cy="30" r="6" fill="#FACC15"/><line x1="120" y1="30" x2="260" y2="30" stroke="#34D399" stroke-width="5"/><text x="120" y="50" fill="#FEF08A" font-size="11" text-anchor="middle">0</text><text x="260" y="50" fill="#FEF08A" font-size="11" text-anchor="middle">10</text></svg>',
+        text: '図4と表4のように「0以上10以下」を正しく判定する論理式はどれか。',
+        guideHint: '2つの確認ポイント！①黒丸●（端の0と10を含む）はイコール付きか？ ②外側（-1や11）を弾くのは AND / OR どちらかな？',
+        svg: `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📊 図4：境界条件の数直線 ＆ 表4：テスト値の期待判定</div>
+            <div class="mock-vis-svg-box" style="margin-bottom:8px;">
+                <svg viewBox="0 0 560 124" role="img" aria-label="0以上10以下の境界条件数直線">
+                    <rect x="0" y="0" width="560" height="124" rx="6" fill="#0B152B"/>
+                    <rect x="28" y="34" width="122" height="22" rx="4" fill="rgba(239,68,68,0.22)" stroke="#EF4444" stroke-dasharray="4 3"/>
+                    <text x="89" y="49" fill="#FCA5A5" font-size="10.5" font-weight="bold" text-anchor="middle">範囲外（偽）</text>
+                    <rect x="150" y="30" width="260" height="30" rx="5" fill="rgba(16,185,129,0.25)" stroke="#34D399" stroke-width="2"/>
+                    <text x="280" y="49" fill="#A7F3D0" font-size="11.5" font-weight="bold" text-anchor="middle">判定 OK ゾーン（真）</text>
+                    <rect x="410" y="34" width="122" height="22" rx="4" fill="rgba(239,68,68,0.22)" stroke="#EF4444" stroke-dasharray="4 3"/>
+                    <text x="471" y="49" fill="#FCA5A5" font-size="10.5" font-weight="bold" text-anchor="middle">範囲外（偽）</text>
+                    <line x1="28" y1="78" x2="532" y2="78" stroke="#94A3B8" stroke-width="2.5"/>
+                    <line x1="150" y1="78" x2="410" y2="78" stroke="#34D399" stroke-width="6"/>
+                    <circle cx="150" cy="78" r="8" fill="#FACC15" stroke="#0B152B" stroke-width="2"/>
+                    <circle cx="410" cy="78" r="8" fill="#FACC15" stroke="#0B152B" stroke-width="2"/>
+                    <text x="150" y="102" fill="#FEF08A" font-size="13" font-weight="bold" text-anchor="middle">0（含む●）</text>
+                    <text x="410" y="102" fill="#FEF08A" font-size="13" font-weight="bold" text-anchor="middle">10（含む●）</text>
+                    <text x="68" y="102" fill="#94A3B8" font-size="11" text-anchor="middle">-5</text>
+                    <text x="280" y="102" fill="#CBD5E1" font-size="11" text-anchor="middle">5</text>
+                    <text x="492" y="102" fill="#94A3B8" font-size="11" text-anchor="middle">15</text>
+                    <text x="280" y="19" fill="#E2E8F0" font-size="11" font-weight="bold" text-anchor="middle">● ＝ その境界値を含む（等号付き）　○ ＝ 含まない</text>
+                </svg>
+            </div>
+            <table class="mock-tbl">
+                <thead><tr><th>テスト値 x</th><th>-1</th><th>0（境界）</th><th>5</th><th>10（境界）</th><th>11</th></tr></thead>
+                <tbody><tr><th>期待する判定</th><td class="ng-mark">偽 ×</td><td class="ok-mark">真 ○</td><td class="ok-mark">真 ○</td><td class="ok-mark">真 ○</td><td class="ng-mark">偽 ×</td></tr></tbody>
+            </table>
+        </div>`,
         opts: ['x >= 0 AND x <= 10', 'x > 0 AND x < 10', 'x >= 0 OR x <= 10', 'x > 0 OR x <= 10'],
         ans: 0, exp: '両方を含む（以上・以下）ので >= と <= を使い、両方を同時に満たすため AND でつなぎます。',
         elimReasons: { 'x > 0 AND x < 10': '端の0と10が含まれていません。', 'x >= 0 OR x <= 10': 'OR だとすべての数が真になってしまいます。', 'x > 0 OR x <= 10': '論理演算子が OR のため範囲外も真になります。' }
     },
     {
         title: 'Q5. 剰余(%)による偶数判定',
-        text: '図の条件式で「変数 n が偶数である」を表す式はどれか。',
-        svg: '<svg viewBox="0 0 380 64" width="100%" style="max-width:380px;"><rect x="34" y="10" width="312" height="44" rx="8" fill="#0F172A" stroke="#FDBA74" stroke-width="2"/><text x="190" y="37" fill="#FEF08A" font-size="13" font-family="Consolas" text-anchor="middle">if [  ？  ]: 表示("偶数")</text></svg>',
+        text: '資料のプログラムと表5において、「変数 <code>n</code> が偶数である」と判定する空欄の条件式はどれか。',
+        guideHint: '表5の「2で割った余り（n % 2）」列と「期待出力」列を横に見比べてみよう！偶数だけ共通する値はいくつかな？',
+        svg: `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📋 プログラム5 ＆ 表5：2で割った商・余りと期待出力</div>
+            <div class="mock-vis-dual">
+                <div class="mock-dncl">
+                    <div class="mock-dncl-head">プログラム5（DNCL・全4行）</div>
+                    <pre class="mock-dncl-body"><span class="mock-ln">01</span>n ← 入力値（正の整数）
+<span class="mock-ln">02</span><span class="kw">もし</span> <span class="blank" data-reveal="n % 2 == 0">［ ？ ］</span> <span class="kw">ならば</span>:
+<span class="mock-ln">03</span>  <span class="kw">表示する</span>(<span class="str">"偶数"</span>)
+<span class="mock-ln">04</span><span class="kw">そうでなければ</span>: <span class="kw">表示する</span>(<span class="str">"奇数"</span>)</pre>
+                    <div class="mock-vis-note">※ DNCL演算子：<code>/</code>＝割り算、<code>%</code>＝余り（剰余）、<code>*</code>＝掛け算</div>
+                </div>
+                <div class="mock-tbl-box">
+                    <div class="mock-tbl-head">表5：入力 n ごとの計算結果</div>
+                    <table class="mock-tbl">
+                        <thead><tr><th>n</th><th>n ÷ 2 の商</th><th>n % 2（余り）</th><th>期待出力</th></tr></thead>
+                        <tbody>
+                            <tr><td>4</td><td>2</td><td class="ok-mark">0</td><td class="ok-mark">偶数</td></tr>
+                            <tr><td>5</td><td>2</td><td class="ng-mark">1</td><td>奇数</td></tr>
+                            <tr><td>6</td><td>3</td><td class="ok-mark">0</td><td class="ok-mark">偶数</td></tr>
+                            <tr><td>7</td><td>3</td><td class="ng-mark">1</td><td>奇数</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>`,
         opts: ['n % 2 == 0', 'n % 2 == 1', 'n / 2 == 0', 'n * 2 == 0'],
         ans: 0, exp: '2で割った余り（n % 2）が 0 になる数が偶数です。',
         elimReasons: { 'n % 2 == 1': '余りが1になるのは奇数です。', 'n / 2 == 0': '商が0になる式で偶数判定ではありません。', 'n * 2 == 0': 'nが0のときだけ真になります。' }
     },
     {
         title: 'Q6. カウンタ変数の更新順序',
-        text: '図の2重ループ（外側3回×内側2回）が完了したときの <code>cnt</code> の値は？',
-        svg: '<svg viewBox="0 0 380 76" width="100%" style="max-width:380px;"><rect x="20" y="8" width="234" height="60" rx="8" fill="#0F172A" stroke="#34D399" stroke-width="2"/><text x="34" y="26" fill="#FEF08A" font-size="10.5" font-family="Consolas">cnt ← 0</text><text x="34" y="43" fill="#7DD3FC" font-size="10" font-family="Consolas">for i ← 1 to 3: for j ← 1 to 2:</text><text x="48" y="59" fill="#6EE7B7" font-size="10.5" font-family="Consolas">cnt ← cnt + 1</text><rect x="266" y="16" width="94" height="44" rx="7" fill="#1E293B" stroke="#34D399"/><text x="313" y="35" fill="#A7F3D0" font-size="9.5" text-anchor="middle">外側 3回</text><text x="313" y="50" fill="#FEF08A" font-size="9.5" text-anchor="middle">× 内側 2回</text></svg>',
+        text: '資料の2重ループプログラム（図6の格子）が完了したときの <code>cnt</code> の値はどれか。',
+        guideHint: '図6のマス目を1つずつ数えてみよう！外側の1行ごとに内側が2マスずつ実行されるよ（足し算ではなく掛け算！）。',
+        svg: `<div class="mock-vis-wrap">
+            <div class="mock-vis-cap">📋 プログラム6 ＆ 図6：2重ループ実行マトリクス（i × j）</div>
+            <div class="mock-vis-dual">
+                <div class="mock-dncl">
+                    <div class="mock-dncl-head">プログラム6（DNCL・全5行）</div>
+                    <pre class="mock-dncl-body"><span class="mock-ln">01</span>cnt ← <span class="num">0</span>
+<span class="mock-ln">02</span><span class="kw">for</span> i ← <span class="num">1</span> <span class="kw">to</span> <span class="num">3</span>:  <span class="cmt"># 外側</span>
+<span class="mock-ln">03</span>  <span class="kw">for</span> j ← <span class="num">1</span> <span class="kw">to</span> <span class="num">2</span>: <span class="cmt"># 内側</span>
+<span class="mock-ln">04</span>    cnt ← cnt + <span class="num">1</span>
+<span class="mock-ln">05</span><span class="kw">表示する</span>(cnt)</pre>
+                </div>
+                <div class="mock-vis-svg-box">
+                    <svg viewBox="0 0 320 156" role="img" aria-label="3行2列の2重ループ実行マトリクス">
+                        <rect x="0" y="0" width="320" height="156" rx="6" fill="#0B152B"/>
+                        <text x="150" y="20" fill="#7DD3FC" font-size="11" font-weight="bold" text-anchor="middle">j = 1</text>
+                        <text x="242" y="20" fill="#7DD3FC" font-size="11" font-weight="bold" text-anchor="middle">j = 2</text>
+                        <text x="56" y="47" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">i = 1</text>
+                        <text x="56" y="81" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">i = 2</text>
+                        <text x="56" y="115" fill="#FEF08A" font-size="11" font-weight="bold" text-anchor="middle">i = 3</text>
+                        <rect x="108" y="29" width="84" height="27" rx="5" fill="#064E3B" stroke="#34D399" stroke-width="1.5"/>
+                        <text x="150" y="47" fill="#DCFCE7" font-size="11" text-anchor="middle">(1,1) +1</text>
+                        <rect x="200" y="29" width="84" height="27" rx="5" fill="#064E3B" stroke="#34D399" stroke-width="1.5"/>
+                        <text x="242" y="47" fill="#DCFCE7" font-size="11" text-anchor="middle">(1,2) +1</text>
+                        <rect x="108" y="63" width="84" height="27" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.5"/>
+                        <text x="150" y="81" fill="#DBEAFE" font-size="11" text-anchor="middle">(2,1) +1</text>
+                        <rect x="200" y="63" width="84" height="27" rx="5" fill="#1E3A8A" stroke="#60A5FA" stroke-width="1.5"/>
+                        <text x="242" y="81" fill="#DBEAFE" font-size="11" text-anchor="middle">(2,2) +1</text>
+                        <rect x="108" y="97" width="84" height="27" rx="5" fill="#4C1D95" stroke="#C084FC" stroke-width="1.5"/>
+                        <text x="150" y="115" fill="#F3E8FF" font-size="11" text-anchor="middle">(3,1) +1</text>
+                        <rect x="200" y="97" width="84" height="27" rx="5" fill="#4C1D95" stroke="#C084FC" stroke-width="1.5"/>
+                        <text x="242" y="115" fill="#F3E8FF" font-size="11" text-anchor="middle">(3,2) +1</text>
+                        <text x="160" y="145" fill="#FDE047" font-size="11" font-weight="bold" text-anchor="middle">最終的な cnt の合計 ＝ ［ ？ ］ 回</text>
+                    </svg>
+                </div>
+            </div>
+        </div>`,
         opts: ['3', '5', '6', '9'],
         ans: 2, exp: '外側3回それぞれで内側が2回ずつ実行されるので、3 × 2 = 6 回加算されます。',
         elimReasons: { '3': '外側のループ回数だけを数えています。', '5': '回数どうしを掛け算ではなく足し算しています。', '9': '3×3と数えており内側の2回と一致しません。' }
